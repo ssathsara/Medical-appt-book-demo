@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { api, ApiError } from '../utils/api';
 
-const emit = defineEmits(['authenticated', 'back']);
+const emit = defineEmits(['authenticated', 'back', 'signup']);
 
 const email = ref('');
 const password = ref('');
@@ -102,7 +102,7 @@ async function submit() {
           </button>
         </form>
 
-        <p class="signup-line">Don't have an account? <a href="#" class="link">Sign up for free</a></p>
+        <p class="signup-line">Don't have an account? <a href="#" class="link" @click.prevent="$emit('signup')">Sign up for free</a></p>
 
         <p class="legal">
           By continuing, you agree to the <a href="#" class="link">Terms of Use</a>,

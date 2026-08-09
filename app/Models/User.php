@@ -27,6 +27,11 @@ class User extends Authenticatable
         return $this->hasOne(Clinic::class, 'owner_id');
     }
 
+    public function patient(): HasOne
+    {
+        return $this->hasOne(Patient::class);
+    }
+
     protected $hidden = [
         'password',
         'remember_token',

@@ -1,17 +1,19 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import Login from './Login.vue';
+import Signup from './Signup.vue';
 import NavBar from './NavBar.vue';
 import { api } from '../utils/api';
 import authState, { clearSession, currentUser, hasRole, isAuthenticated, setSession, updateUser } from '../utils/auth';
+import uiState, { closeLogin, closeSignup, openLogin, openSignup } from '../utils/ui';
 
 const router = useRouter();
-const showLogin = ref(false);
 
 function onAuthenticated({ token, user }) {
   setSession(token, user);
-  showLogin.value = false;
+  closeLogin();
+  closeSignup();
 
   if (user.must_change_password) {
     router.push('/change-password');
@@ -45,14 +47,16 @@ const userInitial = computed(() => currentUser.value?.name?.trim()?.[0]?.toUpper
 </script>
 
 <template>
-  <Login v-if="showLogin" @authenticated="onAuthenticated" @back="showLogin = false" />
+  <Login v-if="uiState.showLogin" @authenticated="onAuthenticated" @back="closeLogin" @signup="openSignup" />
+
+  <Signup v-else-if="uiState.showSignup" @registered="onAuthenticated" @back="closeSignup" @login="openLogin" />
 
   <div v-else class="page">
     <NavBar
       :user-initial="userInitial"
       :is-authenticated="isAuthenticated"
       :is-global-admin="hasRole('global_admin')"
-      @login-click="showLogin = true"
+      @login-click="openLogin"
       @logout-click="logout"
     />
 

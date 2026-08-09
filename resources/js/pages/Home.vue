@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { typeIcon } from '../utils/typeIcons';
 import { useClinicFilters } from '../composables/useClinicFilters';
+import { openLogin } from '../utils/ui';
 
 const router = useRouter();
 const { clinicTypes, services, locations, loadFilters } = useClinicFilters();
@@ -197,6 +198,10 @@ onMounted(loadFilters);
         </div>
       </div>
     </section>
+
+    <footer class="staff-footer">
+      <p>Doctor or clinic staff? <a href="#" class="staff-login-link" @click.prevent="openLogin">Log in here</a></p>
+    </footer>
   </main>
 </template>
 
@@ -323,6 +328,11 @@ onMounted(loadFilters);
 }
 .feature h4 { margin: 0 0 0.2rem; font-size: 0.95rem; }
 .feature p { margin: 0; font-size: 0.82rem; color: #777; }
+
+/* ---------- Staff footer ---------- */
+.staff-footer { margin-top: 2.5rem; text-align: center; font-size: 0.85rem; color: #9aa3b2; }
+.staff-login-link { color: #2563eb; font-weight: 600; text-decoration: none; }
+.staff-login-link:hover { text-decoration: underline; }
 
 @media (max-width: 640px) {
   .search-card { flex-direction: column; }
