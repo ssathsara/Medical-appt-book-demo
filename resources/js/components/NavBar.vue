@@ -4,9 +4,10 @@ import { ref } from 'vue';
 defineProps({
   userInitial: { type: String, default: 'J' },
   isAuthenticated: { type: Boolean, default: false },
+  isGlobalAdmin: { type: Boolean, default: false },
 });
 
-defineEmits(['login-click']);
+defineEmits(['login-click', 'logout-click']);
 
 const navItems = ['Home', 'Appointments', 'Health', 'Messages', 'Records', 'Family', 'Care Team', 'Help'];
 const activeItem = ref('Home');
@@ -40,6 +41,8 @@ const location = ref('Melbourne');
 
       <div class="navbar-actions">
         <template v-if="isAuthenticated">
+          <router-link v-if="isGlobalAdmin" to="/admin" class="admin-link">Admin</router-link>
+
           <button type="button" class="location-picker">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 21s-7-6.5-7-11.5A7 7 0 0 1 19 9.5C19 14.5 12 21 12 21z" />
@@ -67,9 +70,14 @@ const location = ref('Melbourne');
           </button>
         </template>
 
-        <button type="button" class="avatar-btn" aria-label="Account menu" v-if="isAuthenticated">
-          {{ userInitial }}
-        </button>
+        <template v-if="isAuthenticated">
+          <button type="button" class="avatar-btn" aria-label="Account menu">
+            {{ userInitial }}
+          </button>
+          <button type="button" class="logout-btn" @click="$emit('logout-click')">
+            Log out
+          </button>
+        </template>
         <button type="button" class="login-btn" v-else @click="$emit('login-click')">
           Log in
         </button>
@@ -195,5 +203,30 @@ const location = ref('Melbourne');
 }
 .login-btn:hover {
   background: #1d4ed8;
+}
+
+.admin-link {
+  border: 1px solid #dbe8fe;
+  background: #eaf1ff;
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+}
+
+.logout-btn {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #374151;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+.logout-btn:hover {
+  background: #f3f4f6;
 }
 </style>

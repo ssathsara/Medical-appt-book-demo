@@ -22,6 +22,12 @@ class DatabaseSeeder extends Seeder
         );
         $admin->syncRoles(['admin']);
 
+        $globalAdmin = User::firstOrCreate(
+            ['email' => 'global-admin@clinic.test'],
+            ['name' => 'Global Admin', 'password' => Hash::make('password')]
+        );
+        $globalAdmin->syncRoles(['global_admin']);
+
         $services = collect([
             'Consultation',
             'Prescription',

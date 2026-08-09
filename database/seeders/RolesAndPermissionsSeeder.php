@@ -13,18 +13,27 @@ class RolesAndPermissionsSeeder extends Seeder
      * Permissions grouped by the clinic resource they guard.
      */
     private const PERMISSIONS = [
-        'clinics' => ['view', 'create', 'update', 'delete'],
+        'clinics' => ['view', 'create', 'update', 'delete', 'manage-settings', 'manage-status'],
         'doctors' => ['view', 'create', 'update', 'delete'],
         'patients' => ['view', 'create', 'update', 'delete'],
         'appointments' => ['view', 'create', 'update', 'cancel'],
         'users' => ['view', 'create', 'update', 'delete', 'assign-roles'],
+        'settings' => ['view', 'update'],
     ];
 
     /**
      * Role => permission wildcards. 'resource.*' expands to every action for that resource.
      */
     private const ROLES = [
+        'global_admin' => ['*'],
         'admin' => ['*'],
+        'practice_owner' => [
+            'clinics.view', 'clinics.update', 'clinics.manage-settings',
+            'doctors.*',
+            'patients.view',
+            'appointments.*',
+            'users.view',
+        ],
         'clinic-manager' => [
             'clinics.view', 'clinics.update',
             'doctors.*',

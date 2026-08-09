@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import { api, ApiError } from '../utils/api';
 
 const emit = defineEmits(['authenticated', 'back']);
 
@@ -15,22 +16,12 @@ async function submit() {
   submitting.value = true;
 
   try {
-    const res = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email: email.value, password: password.value }),
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      error.value = data.errors?.email?.[0] ?? data.message ?? 'Could not sign in.';
-      return;
-    }
-
+    const data = await api.post('/login', { email: email.value, password: password.value });
     emit('authenticated', data);
-  } catch {
-    error.value = 'Something went wrong. Please try again.';
+  } catch (err) {
+    error.value = err instanceof ApiError
+      ? (err.errors?.email?.[0] ?? err.message)
+      : 'Something went wrong. Please try again.';
   } finally {
     submitting.value = false;
   }

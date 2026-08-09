@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Clinic;
 use App\Models\Doctor;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Support\Collection;
 
 class AvailabilityService
 {
@@ -40,5 +42,38 @@ class AvailabilityService
         }
 
         return $slots;
+    }
+
+    /**
+     * Keep only the clinics that have at least one doctor with a free slot
+     * on the given date (and, if provided, starting at that exact time).
+     *
+     * @param  Collection<int, Clinic>  $clinics
+     * @return Collection<int, Clinic>
+     */
+    public function filterClinicsWithAvailability(Collection $clinics, string $date, ?string $time = null): Collection
+    {
+        return $clinics
+            ->filter(fn (Clinic $clinic) => $clinic->doctors->contains(
+                fn (Doctor $doctor) => $this->doctorIsFreeOn($doctor, $date, $time)
+            ))
+            ->values();
+    }
+
+    private function doctorIsFreeOn(Doctor $doctor, string $date, ?string $time): bool
+    {
+        $slots = $this->freeSlots($doctor, $date);
+
+        if (! $time) {
+            return $slots !== [];
+        }
+
+        foreach ($slots as $slot) {
+            if (str_contains($slot, "T{$time}")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
